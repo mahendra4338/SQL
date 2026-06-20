@@ -1,0 +1,68 @@
+1.Write a SQL query to select products with an average sale price greater than $100, using the HAVING clause to filter the results.
+Answer:
+
+select products ,avg(price) as AvgProducts
+from emp
+group by products 
+having avg(price)>100;
+
+2.Develop a SQL query that groups sales data by region and uses the HAVING clause to identify regions with total sales exceeding $10,000.
+Answer:
+
+select region,sum(sales)as totalSales
+from emp
+group by region
+having sum(sales)>10000;
+
+3.Create a SQL query to find products with a sales count greater than 50, applying the HAVING clause to filter the grouped data.
+Answer:
+
+select products,count(sales) as totalSales
+from emp
+group by products
+having count(sales)>50;
+
+4.Write a SQL query that calculates the total sales for each product and uses the HAVING clause to select products with total sales between between 5000 and 20000.
+Answer:
+
+select products,sum(sales) as totalSales
+from emp
+group by products
+having sum(sales) between 5000 and 20000;
+
+5.Optimize each query for performance, considering indexing, subqueries, and other relevant SQL techniques.
+Answer:
+
+create index idx_product_price on emp(products, price);
+
+select products, avg(price) as AvgProducts
+from emp
+group by products
+having avg(price) > 100;
+
+create index idx_region_sales on emp(region, sales);
+
+select region, sum(sales) as totalSales
+from emp
+group by region
+having sum(sales) > 10000;
+
+create index idx_products on emp(products);
+
+select products, count(*) as sales_count
+from emp
+group by products
+having count(*) > 50;
+
+create index idx_product_sales on emp(products, sales);
+
+select products, sum(sales) as totalSales
+from emp
+group by products
+having sum(sales) between 5000 and 20000;
+
+
+
+
+
+

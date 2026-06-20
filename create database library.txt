@@ -1,0 +1,68 @@
+create database library;
+
+use library;
+
+create table authors (
+author_id int primary key,
+author_name varchar(60),
+location varchar(40));
+
+create table books(
+slno int primary key,
+book_name varchar(60),
+author_id int,
+price float,
+year varchar(50),
+category varchar(60),
+foreign key (author_id)
+references authors(author_id));
+
+insert into authors values
+(1,'john smith','united states'),
+(2,'emily brown','united states'),
+(3,'rk sharma','india'),
+(4,'david miller','canada');
+
+insert into books values
+(101,'python basics',1,15000,2015,'education'),
+(102,'advanced python',1,22000,2018,'education'),
+(103,'fiction world',2,30000,2012,'fiction'),
+(104,'mystery night',2,25000,2020,'fiction'),
+(105,'sql fundamentals',3,12000,2008,'education'),
+(106,'data science guide',4,35000,2022,'technology');
+
+1.Write a SQL query to retrieve the titles of all books written by authors from the United States.
+Answer:
+select book_name
+from books
+where author_id in
+(
+select author_id
+from authors
+where location='united states'
+);
+
+2.Write a SQL query to find the total sales of books in the fiction category.
+Answer:
+select sum(price) as totalsales
+from books
+where category='fiction';
+
+3.Write a SQL query to retrieve the names of authors who have written more than one book.
+Answer:
+select author_name
+from authors
+where author_id in
+(
+select author_id
+from books
+group by author_id
+having count(*) > 1
+);
+
+4.Create a SQL query to retrieve the title, publication year, and sales amount for all books published after 2010, sorted in descending order by sales amount.
+Answer:
+select book_name,year,price
+from books
+where year > 2010
+order by price desc;
