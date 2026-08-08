@@ -1,0 +1,195 @@
+-- ============================================
+-- BOOKSTORE DATABASE
+-- Working with Parameters in MySQL Procedures
+-- ============================================
+
+
+-- 1. CREATE DATABASE
+CREATE DATABASE IF NOT EXISTS bookstore;
+
+USE bookstore;
+
+
+-- ============================================
+-- 2. CREATE AUTHORS TABLE
+-- ============================================
+
+CREATE TABLE authors (
+    author_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    birthdate DATE
+);
+
+
+-- ============================================
+-- 3. CREATE BOOKS TABLE
+-- ============================================
+
+CREATE TABLE books (
+    book_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    author_id INT NOT NULL,
+    publication_date DATE,
+    price DECIMAL(10,2),
+
+    FOREIGN KEY (author_id)
+        REFERENCES authors(author_id)
+);
+
+
+-- ============================================
+-- 4. INSERT AUTHOR PROCEDURE
+-- ============================================
+
+DELIMITER //
+
+CREATE PROCEDURE sp_insert_author(
+    IN p_name VARCHAR(100),
+    IN p_birthdate DATE
+)
+BEGIN
+    INSERT INTO authors (name, birthdate)
+    VALUES (p_name, p_birthdate);
+END //
+
+DELIMITER ;
+
+
+-- ============================================
+-- 5. INSERT BOOK PROCEDURE
+-- ============================================
+
+DELIMITER //
+
+CREATE PROCEDURE sp_insert_book(
+    IN p_title VARCHAR(200),
+    IN p_author_id INT,
+    IN p_publication_date DATE,
+    IN p_price DECIMAL(10,2)
+)
+BEGIN
+
+    IF EXISTS (
+        SELECT 1
+        FROM authors
+        WHERE author_id = p_author_id
+    ) THEN
+
+        INSERT INTO books (
+            title,
+            author_id,
+            publication_date,
+            price
+        )
+        VALUES (
+            p_title,
+            p_author_id,
+            p_publication_date,
+            p_price
+        );
+
+    ELSE
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Author does not exist';
+
+    END IF;
+
+END //
+
+DELIMITER ;
+
+
+-- ============================================
+-- 6. GET BOOKS BY AUTHOR PROCEDURE
+-- ============================================
+
+DELIMITER //
+
+CREATE PROCEDURE sp_get_books_by_author(
+    IN p_author_id INT
+)
+BEGIN
+
+    SELECT
+        book_id,
+        title,
+        author_id,
+        publication_date,
+        price
+    FROM books
+    WHERE author_id = p_author_id;
+
+END //
+
+DELIMITER ;
+
+
+-- ============================================
+-- 7. TEST sp_insert_author
+-- ============================================
+
+CALL sp_insert_author(
+    'J.K. Rowling',
+    '1965-07-31'
+);
+
+CALL sp_insert_author(
+    'George Orwell',
+    '1903-06-25'
+);
+
+
+-- Check authors
+SELECT * FROM authors;
+
+
+-- ============================================
+-- 8. TEST sp_insert_book
+-- ============================================
+
+CALL sp_insert_book(
+    'Harry Potter and the Philosopher''s Stone',
+    1,
+    '1997-06-26',
+    499.99
+);
+
+CALL sp_insert_book(
+    'Harry Potter and the Chamber of Secrets',
+    1,
+    '1998-07-02',
+    549.99
+);
+
+CALL sp_insert_book(
+    '1984',
+    2,
+    '1949-06-08',
+    399.99
+);
+
+
+-- Check books
+SELECT * FROM books;
+
+
+-- ============================================
+-- 9. TEST sp_get_books_by_author
+-- ============================================
+
+CALL sp_get_books_by_author(1);
+
+CALL sp_get_books_by_author(2);
+
+
+-- ============================================
+-- 10. TEST INVALID AUTHOR
+-- ============================================
+
+CALL sp_insert_book(
+    'Unknown Book',
+    100,
+    '2026-01-01',
+    300.00
+);
